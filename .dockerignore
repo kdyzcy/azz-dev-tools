@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+build/
+.git/
+.gitignore
+*.md
+specs/
+.claude/
+.specify/
+.dockerignore
+Dockerfile
+.env*
+*.log

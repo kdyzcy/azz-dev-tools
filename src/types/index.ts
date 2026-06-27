@@ -1,0 +1,44 @@
+export interface Tool {
+  id: string
+  name: string
+  route: string
+  icon: string
+}
+
+export interface FormatResult {
+  formatted: string
+  lines: string[]
+  lineCount: number
+  isValid: boolean
+  error: string | null
+}
+
+export interface ValidationResult {
+  isValid: boolean
+  errors: ValidationError[]
+}
+
+export interface ValidationError {
+  line: number
+  column: number
+  message: string
+}
+
+export interface DiffResult {
+  lines: DiffLine[]
+  hasChanges: boolean
+}
+
+export interface DiffLine {
+  content: string
+  status: 'equal' | 'added' | 'removed'
+  leftLineNum: number | null
+  rightLineNum: number | null
+}
+
+export interface TimestampResult {
+  timestamp: number
+  dateString: string
+  isValid: boolean
+  error: string | null
+}
