@@ -26,6 +26,11 @@ const router = createRouter({
       path: '/timestamp',
       name: 'timestamp',
       component: () => import('@/views/TimestampConverter.vue')
+    },
+    {
+      path: '/qr-code',
+      name: 'qr-code',
+      component: () => import('@/views/QrCodeGenerator.vue')
     }
   ]
 })

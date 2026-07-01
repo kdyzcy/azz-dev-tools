@@ -23,7 +23,8 @@ const tools: Tool[] = [
   { id: 'json-formatter', name: 'JSON 格式化', route: '/json-formatter', icon: '{}' },
   { id: 'json-validator', name: 'JSON 检查', route: '/json-validator', icon: '✓' },
   { id: 'text-diff', name: '文本对照', route: '/text-diff', icon: '⇔' },
-  { id: 'timestamp', name: '时间戳转换', route: '/timestamp', icon: '⏱' }
+  { id: 'timestamp', name: '时间戳转换', route: '/timestamp', icon: '⏱' },
+  { id: 'qr-code', name: 'URL 转二维码', route: '/qr-code', icon: '📱' }
 ]
 
 function isActive(toolRoute: string): boolean {

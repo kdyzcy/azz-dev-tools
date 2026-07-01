@@ -42,3 +42,9 @@ export interface TimestampResult {
   isValid: boolean
   error: string | null
 }
+
+export interface QrCodeResult {
+  dataUrl: string | null
+  isValid: boolean
+  error: string | null
+}
