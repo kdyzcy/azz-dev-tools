@@ -42,6 +42,7 @@ import NavMenu from './NavMenu.vue'
   font-size: var(--font-size-lg);
   font-weight: 600;
   color: var(--color-primary);
+  text-align: center;
 }
 
 .content {
