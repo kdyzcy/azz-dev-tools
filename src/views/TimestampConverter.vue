@@ -13,14 +13,19 @@
     <div class="section current-time">
       <div class="current-header">
         <h3>当前时间</h3>
-        <span class="live-badge">
-          <span class="live-dot"></span>
-          LIVE
-        </span>
+        <div class="current-actions">
+          <button class="unit-toggle" @click="toggleUnit">
+            {{ timeUnit === 'seconds' ? '秒' : '毫秒' }}
+          </button>
+          <span class="live-badge">
+            <span class="live-dot"></span>
+            LIVE
+          </span>
+        </div>
       </div>
       <div class="current-display">
         <div class="current-item">
-          <span class="current-label">Unix 时间戳</span>
+          <span class="current-label">Unix 时间戳（{{ unitLabel }}）</span>
           <span class="current-value mono">{{ currentTimestamp }}</span>
         </div>
         <div class="current-divider"></div>
@@ -63,7 +68,7 @@
       <div class="section converter-card">
         <div class="card-header">
           <div class="card-icon">←</div>
-          <h3>时间戳 → 日期</h3>
+          <h3>时间戳（{{ unitLabel }}）→ 日期</h3>
         </div>
         <div class="converter-body">
           <div class="converter-row">
@@ -71,7 +76,7 @@
               v-model="tsInput"
               type="text"
               class="converter-input"
-              placeholder="请输入 Unix 时间戳（秒）"
+              :placeholder="`请输入 Unix 时间戳（${unitLabel}）`"
             />
             <button class="btn" @click="convertToTimestamp">转换</button>
           </div>
@@ -111,7 +116,7 @@ import { ref, computed } from 'vue'
 import { useTimestamp } from '@/composables/useTimestamp'
 import type { TimestampResult } from '@/types'
 
-const { currentTimestamp, currentDateStr, toDate, toTimestamp } = useTimestamp()
+const { timeUnit, unitLabel, currentTimestamp, currentDateStr, toggleUnit, toDate, toTimestamp } = useTimestamp()
 
 const dateInput = ref('')
 const tsInput = ref('')
@@ -139,13 +144,15 @@ async function copyText(text: string) {
 }
 
 const shortcuts = computed(() => {
-  const now = Math.floor(Date.now() / 1000)
-  const todayStart = now - (now % 86400) - 8 * 3600
+  const now = Date.now()
+  const nowInUnit = timeUnit.value === 'seconds' ? Math.floor(now / 1000) : now
+  const oneDayInUnit = timeUnit.value === 'seconds' ? 86400 : 86400000
+  const todayStart = nowInUnit - (nowInUnit % oneDayInUnit) - (timeUnit.value === 'seconds' ? 8 * 3600 : 8 * 3600000)
   return [
     { label: '今天 00:00', ts: todayStart },
-    { label: '昨天 00:00', ts: todayStart - 86400 },
-    { label: '一周前', ts: now - 7 * 86400 },
-    { label: '一月前', ts: now - 30 * 86400 },
+    { label: '昨天 00:00', ts: todayStart - oneDayInUnit },
+    { label: '一周前', ts: nowInUnit - 7 * oneDayInUnit },
+    { label: '一月前', ts: nowInUnit - 30 * oneDayInUnit },
   ]
 })
 </script>
@@ -225,6 +232,28 @@ const shortcuts = computed(() => {
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--color-text);
+}
+
+.current-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.unit-toggle {
+  padding: 4px 12px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.unit-toggle:hover {
+  opacity: 0.85;
 }
 
 .live-badge {
