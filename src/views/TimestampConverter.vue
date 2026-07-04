@@ -43,20 +43,35 @@
           <h3>日期 → 时间戳</h3>
         </div>
         <div class="converter-body">
-          <div class="converter-row">
-            <input
-              v-model="dateInput"
-              type="text"
-              class="converter-input"
-              placeholder="YYYY-MM-DD HH:mm:ss"
-            />
-            <button class="btn" @click="convertToDate">转换</button>
+          <div class="date-picker-row">
+            <div class="date-picker-wrapper">
+              <label class="picker-label">日期选择器</label>
+              <input
+                type="datetime-local"
+                class="date-picker"
+                v-model="selectedDatetime"
+                @input="onDatetimeChange"
+                step="1"
+              />
+            </div>
+            <div class="date-input-wrapper">
+              <label class="picker-label">日期字符串（可直接编辑复制）</label>
+              <input
+                v-model="dateInput"
+                type="text"
+                class="converter-input"
+                placeholder="YYYY-MM-DD HH:mm:ss"
+                @input="onDateInputChange"
+              />
+            </div>
           </div>
+          <button class="btn convert-btn" @click="convertToDate">转换为时间戳</button>
           <div v-if="dateResult" class="result" :class="{ error: !dateResult.isValid }">
             <template v-if="dateResult.isValid">
               <span class="result-label">Unix 时间戳</span>
               <span class="result-value mono">{{ dateResult.timestamp }}</span>
-              <button class="copy-btn" @click="copyText(String(dateResult!.timestamp))">复制</button>
+              <button class="copy-btn" @click="copyText(String(dateResult!.timestamp), '时间戳已复制')">复制时间戳</button>
+              <button class="copy-btn date-copy-btn" @click="copyText(dateInput, '日期已复制')">复制日期</button>
             </template>
             <template v-else>
               <span class="result-error">{{ dateResult.error }}</span>
@@ -108,20 +123,63 @@
         </button>
       </div>
     </div>
+
+    <div class="toast" :class="{ visible: showToast }">
+      {{ toastMessage }}
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useTimestamp } from '@/composables/useTimestamp'
 import type { TimestampResult } from '@/types'
 
 const { timeUnit, unitLabel, currentTimestamp, currentDateStr, toggleUnit, toDate, toTimestamp } = useTimestamp()
 
 const dateInput = ref('')
+const selectedDatetime = ref('')
 const tsInput = ref('')
 const dateResult = ref<TimestampResult | null>(null)
 const tsResult = ref<TimestampResult | null>(null)
+const toastMessage = ref('')
+const showToast = ref(false)
+
+function padZero(n: number): string {
+  return n.toString().padStart(2, '0')
+}
+
+function formatDatetimeLocal(date: Date): string {
+  return `${date.getFullYear()}-${padZero(date.getMonth() + 1)}-${padZero(date.getDate())}T${padZero(date.getHours())}:${padZero(date.getMinutes())}:${padZero(date.getSeconds())}`
+}
+
+function formatDateStr(date: Date): string {
+  return `${date.getFullYear()}-${padZero(date.getMonth() + 1)}-${padZero(date.getDate())} ${padZero(date.getHours())}:${padZero(date.getMinutes())}:${padZero(date.getSeconds())}`
+}
+
+onMounted(() => {
+  const now = new Date()
+  selectedDatetime.value = formatDatetimeLocal(now)
+  dateInput.value = formatDateStr(now)
+})
+
+function onDatetimeChange() {
+  if (selectedDatetime.value) {
+    const date = new Date(selectedDatetime.value)
+    if (!isNaN(date.getTime())) {
+      dateInput.value = formatDateStr(date)
+    }
+  }
+}
+
+function onDateInputChange() {
+  if (dateInput.value) {
+    const date = new Date(dateInput.value)
+    if (!isNaN(date.getTime())) {
+      selectedDatetime.value = formatDatetimeLocal(date)
+    }
+  }
+}
 
 function convertToDate() {
   dateResult.value = toTimestamp(dateInput.value)
@@ -137,9 +195,14 @@ function applyShortcut(ts: number) {
   tsResult.value = toDate(ts)
 }
 
-async function copyText(text: string) {
+async function copyText(text: string, message: string = '已复制') {
   try {
     await navigator.clipboard.writeText(text)
+    toastMessage.value = message
+    showToast.value = true
+    setTimeout(() => {
+      showToast.value = false
+    }, 2000)
   } catch {}
 }
 
@@ -360,6 +423,57 @@ const shortcuts = computed(() => {
   padding: var(--spacing-lg);
 }
 
+.date-picker-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.date-picker-wrapper,
+.date-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.picker-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.date-picker {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-base);
+  outline: none;
+  transition: border-color 0.15s;
+  background: var(--color-surface);
+}
+
+.date-picker:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+}
+
+.convert-btn {
+  width: 100%;
+  margin-bottom: var(--spacing-md);
+}
+
+.date-copy-btn {
+  border-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.date-copy-btn:hover {
+  background: var(--color-primary-light);
+}
+
 .converter-row {
   display: flex;
   gap: var(--spacing-sm);
@@ -495,5 +609,27 @@ const shortcuts = computed(() => {
   font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--color-text);
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  padding: 10px 20px;
+  background: #f0f9eb;
+  color: #67c23a;
+  border: 1px solid #c2e7b0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+
+.toast.visible {
+  transform: translateX(-50%) translateY(0);
 }
 </style>

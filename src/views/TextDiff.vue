@@ -5,7 +5,7 @@
         <div class="header-icon">⇔</div>
         <div class="header-info">
           <h2>文本对照</h2>
-          <p class="tool-desc">在左右两侧分别输入文本，差异部分将用下划线标记</p>
+          <p class="tool-desc">在左右两侧分别输入文本，差异字符将用下划线标记</p>
         </div>
         <div class="header-actions">
           <button class="action-btn" @click="swapSides" title="交换左右">交换</button>
@@ -87,7 +87,14 @@
             <span class="diff-marker">{{ line.status === 'added' ? '+' : line.status === 'removed' ? '-' : ' ' }}</span>
             <span class="diff-line-num left-num">{{ line.leftLineNum ?? '' }}</span>
             <span class="diff-line-num right-num">{{ line.rightLineNum ?? '' }}</span>
-            <span class="diff-content">{{ line.content }}</span>
+            <span v-if="!line.charSegments" class="diff-content">{{ line.content }}</span>
+            <span v-else class="diff-content">
+              <span
+                v-for="(seg, si) in line.charSegments"
+                :key="si"
+                :class="seg.type === 'changed' ? 'char-changed' : 'char-equal'"
+              >{{ seg.text }}</span>
+            </span>
           </div>
         </template>
         <div v-else class="empty-hint">在上方输入文本后，对照结果将在此处显示</div>
@@ -418,9 +425,17 @@ console.log(total)`
 
 .diff-line.added .diff-content,
 .diff-line.removed .diff-content {
+  /* Blanket underline removed - now using character-level highlighting */
+}
+
+.char-changed {
   text-decoration: underline;
   text-decoration-color: var(--color-danger);
   text-underline-offset: 3px;
+}
+
+.char-equal {
+  /* No underline */
 }
 
 .diff-marker {

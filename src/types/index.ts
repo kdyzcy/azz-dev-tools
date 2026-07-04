@@ -29,11 +29,17 @@ export interface DiffResult {
   hasChanges: boolean
 }
 
+export interface CharDiffSegment {
+  text: string
+  type: 'equal' | 'changed'
+}
+
 export interface DiffLine {
   content: string
   status: 'equal' | 'added' | 'removed'
   leftLineNum: number | null
   rightLineNum: number | null
+  charSegments?: CharDiffSegment[]
 }
 
 export interface TimestampResult {
